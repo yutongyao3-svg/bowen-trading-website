@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>产品列表 - 博文贸易</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #0a4d8c;
+            --secondary-color: #00b4d8;
+            --accent-color: #48cae4;
+            --dark-color: #023e8a;
+            --light-color: #e8f4fd;
+        }
+        
+        body {
+            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: #f5f7fa;
+        }
+        
+        .navbar {
+            background: rgba(10, 77, 140, 0.95);
+            backdrop-filter: blur(10px);
+        }
+        
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .navbar-brand img {
+            height: 45px;
+            background: transparent;
+            border: none;
+        }
+        
+        .navbar-brand .brand-text {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #ffffff;
+        }
+        
+        .page-header {
+            background: linear-gradient(135deg, var(--dark-color) 0%, var(--primary-color) 100%);
+            color: white;
+            padding: 60px 0 40px;
+            margin-bottom: 40px;
+        }
+        
+        .page-header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .breadcrumb {
+            background: transparent;
+            padding: 0;
+        }
+        
+        .breadcrumb-item a {
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+        }
+        
+        .breadcrumb-item.active {
+            color: #ffffff;
+        }
+        
+        .filter-section {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.08);
+        }
+        
+        .filter-section h4 {
+            color: var(--dark-color);
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+        
+        .filter-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .filter-tabs button {
+            padding: 8px 20px;
+            border: 2px solid var(--primary-color);
+            background: white;
+            color: var(--primary-color);
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+        
+        .filter-tabs button:hover,
+        .filter-tabs button.active {
+            background: var(--primary-color);
+            color: white;
+        }
+        
+        .sort-dropdown select {
+            padding: 8px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            color: #333;
+            cursor: pointer;
+        }
+        
+        .product-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.08);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            margin-bottom: 25px;
+            height: 100%;
+        }
+        
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+        }
+        
+        .product-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            background: #f5f7fa;
+        }
+        
+        .product-card .card-body {
+            padding: 20px;
+        }
+        
+        .product-card .card-title {
+            color: var(--dark-color);
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        
+        .product-card .card-text {
+            color: #666;
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+        
+        .product-card .price {
+            color: var(--warning-color, #e74c3c);
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin: 15px 0;
+        }
+        
+        .product-card .badge-status {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        
+        .badge-status.active {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .badge-status.inactive {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .btn-action {
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-action-primary {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+        }
+        
+        .btn-action-primary:hover {
+            background: var(--dark-color);
+            color: white;
+        }
+        
+        .no-products {
+            text-align: center;
+            padding: 80px 20px;
+            background: white;
+            border-radius: 12px;
+        }
+        
+        .no-products i {
+            font-size: 4rem;
+            color: #ccc;
+            margin-bottom: 20px;
+        }
+        
+        .no-products h3 {
+            color: #666;
+            margin-bottom: 10px;
+        }
+        
+        .no-products p {
+            color: #999;
+        }
+        
+        @media (max-width: 768px) {
+            .page-header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .filter-tabs {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">
+                <img src="image/Company logo.jpg" alt="博文贸易 Logo" class="img-fluid">
+                <span class="brand-text">博文贸易</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html">首页</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html#company">关于我们</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html#products">产品中心</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html#contact">联系我们</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="page-header">
+        <div class="container">
+            <h1 id="category-title">产品列表</h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="index.html">首页</a></li>
+                    <li class="breadcrumb-item"><a href="index.html#products">产品中心</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">产品列表</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="filter-section">
+            <div class="row align-items-center">
+                <div class="col-lg-8">
+                    <h4><i class="fas fa-filter me-2"></i>筛选产品</h4>
+                    <div class="filter-tabs" id="filterTabs">
+                        <button data-filter="all" class="active">全部</button>
+                        <button data-filter="agricultural">农产品</button>
+                        <button data-filter="daily">日用品</button>
+                        <button data-filter="engineering">工程配件</button>
+                        <button data-filter="office">办公用品</button>
+                        <button data-filter="electronic">电子产品</button>
+                        <button data-filter="medical">医疗产品</button>
+                        <button data-filter="auto">汽车配件</button>
+                        <button data-filter="other">其他产品</button>
+                    </div>
+                </div>
+                <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
+                    <div class="sort-dropdown">
+                        <label class="me-2">排序：</label>
+                        <select id="sortSelect">
+                            <option value="default">默认排序</option>
+                            <option value="price-asc">价格从低到高</option>
+                            <option value="price-desc">价格从高到低</option>
+                            <option value="name-asc">名称 A-Z</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="products-container" class="row">
+        </div>
+        
+        <div id="noProductsMsg" class="no-products" style="display: none;">
+            <i class="fas fa-box-open"></i>
+            <h3>目前无产品上新</h3>
+            <p>该分类下暂无产品，请稍后再试</p>
+        </div>
+    </div>
+
+    <footer class="mt-5 py-4 bg-dark text-white">
+        <div class="container text-center">
+            <p class="mb-0">&copy; 2024 博文贸易 版权所有 | 专业MRO工业品供应链服务商</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const categoryNames = {
+            'agricultural': '农产品',
+            'daily': '日用品',
+            'engineering': '工程配件',
+            'office': '办公用品',
+            'electronic': '电子产品',
+            'medical': '医疗产品',
+            'auto': '汽车配件',
+            'other': '其他产品'
+        };
+
+        const sampleProducts = {
+            'agricultural': [
+                { id: 'agr001', name: '优质大米', description: '精选东北大米，品质优良', price: 128, unit: '袋/25kg', status: 'active' },
+                { id: 'agr002', name: '花生油', description: '纯正花生油，压榨工艺', price: 158, unit: '桶/5L', status: 'active' },
+                { id: 'agr003', name: '酱油', description: '传统酿造，美味鲜香', price: 35, unit: '瓶/1.5L', status: 'active' }
+            ],
+            'daily': [
+                { id: 'day001', name: '洗手液', description: '抗菌清洁，保护健康', price: 28, unit: '瓶/500ml', status: 'active' },
+                { id: 'day002', name: '垃圾袋', description: '加厚耐用，分类清晰', price: 45, unit: '包/100只', status: 'active' }
+            ],
+            'engineering': [
+                { id: 'eng001', name: '轴承', description: '精密轴承，质量可靠', price: 680, unit: '套', status: 'active' },
+                { id: 'eng002', name: '螺丝套装', description: '多种规格，一应俱全', price: 128, unit: '套', status: 'active' }
+            ],
+            'office': [
+                { id: 'off001', name: '打印纸', description: 'A4办公用纸，白度高', price: 198, unit: '箱/5000张', status: 'active' },
+                { id: 'off002', name: '中性笔', description: '顺滑书写，不易断墨', price: 12, unit: '支', status: 'active' }
+            ],
+            'electronic': [
+                { id: 'ele001', name: 'PLC控制器', description: '工业级PLC，稳定可靠', price: 2580, unit: '台', status: 'active' },
+                { id: 'ele002', name: '传感器', description: '高精度传感器', price: 450, unit: '个', status: 'active' }
+            ],
+            'medical': [
+                { id: 'med001', name: '医用口罩', description: 'N95防护，符合标准', price: 89, unit: '盒/50只', status: 'active' },
+                { id: 'med002', name: '消毒酒精', description: '75%浓度，杀菌消毒', price: 35, unit: '瓶/500ml', status: 'active' }
+            ],
+            'auto': [
+                { id: 'aut001', name: '机油', description: '全合成机油，润滑保护', price: 328, unit: '桶/4L', status: 'active' },
+                { id: 'aut002', name: '刹车片', description: '耐磨材质，安全可靠', price: 258, unit: '套', status: 'active' }
+            ],
+            'other': [
+                { id: 'oth001', name: '定制产品', description: '按需定制，满足特殊需求', price: 0, unit: '件', status: 'active' }
+            ]
+        };
+
+        function getUrlParam(param) {
+            const urlParams = new URLSearchParams(window.location.search);
+            return urlParams.get(param);
+        }
+
+        function loadProducts() {
+            const category = getUrlParam('category');
+            const categoryTitle = document.getElementById('category-title');
+            const container = document.getElementById('products-container');
+            const noProductsMsg = document.getElementById('noProductsMsg');
+            
+            if (category && categoryNames[category]) {
+                categoryTitle.textContent = categoryNames[category] + ' - 产品列表';
+                document.title = categoryNames[category] + ' - 产品列表 - 博文贸易';
+                
+                document.querySelectorAll('#filterTabs button').forEach(btn => {
+                    btn.classList.remove('active');
+                    if (btn.dataset.filter === category) {
+                        btn.classList.add('active');
+                    }
+                });
+                
+                const products = sampleProducts[category] || [];
+                if (products.length === 0) {
+                    container.style.display = 'none';
+                    noProductsMsg.style.display = 'block';
+                } else {
+                    container.style.display = 'flex';
+                    noProductsMsg.style.display = 'none';
+                    renderProducts(products);
+                }
+            } else {
+                categoryTitle.textContent = '全部产品';
+                renderProducts(getAllProducts());
+            }
+        }
+
+        function getAllProducts() {
+            let all = [];
+            Object.values(sampleProducts).forEach(products => {
+                all = all.concat(products);
+            });
+            return all;
+        }
+
+        function renderProducts(products) {
+            const container = document.getElementById('products-container');
+            container.innerHTML = products.map(product => `
+                <div class="col-lg-3 col-md-4 col-sm-6">
+                    <div class="product-card">
+                        <img src="image/${getCategoryImage(product.id)}" alt="${product.name}" 
+                             onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 200 200%27%3E%3Crect fill=%27%23f5f7fa%27 width=%27200%27 height=%27200%27/%3E%3Ctext fill=%27%23999%27 font-family=%27Arial%27 font-size=%2714%27 x=%2750%27 y=%27105%27%3E${product.name}%3C/text%3E%3C/svg%3E'">
+                        <div class="card-body">
+                            <h5 class="card-title">${product.name}</h5>
+                            <p class="card-text">${product.description}</p>
+                            <div class="price">¥${product.price}</div>
+                            <span class="badge-status ${product.status === 'active' ? 'active' : 'inactive'}">
+                                ${product.status === 'active' ? '上架中' : '已下架'}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function getCategoryImage(productId) {
+            const prefix = productId.substring(0, 3);
+            const categoryMap = {
+                'agr': 'Agricultural products.png',
+                'day': 'Daily necessities.png',
+                'eng': 'Engineering components.png',
+                'off': 'Office supplies.png',
+                'ele': 'Electronic products.png',
+                'med': 'Medical products.png',
+                'aut': 'Auto parts.png',
+                'oth': 'Other products.png'
+            };
+            return categoryMap[prefix] || 'Other products.png';
+        }
+
+        document.querySelectorAll('#filterTabs button').forEach(button => {
+            button.addEventListener('click', function() {
+                document.querySelectorAll('#filterTabs button').forEach(btn => btn.classList.remove('active'));
+                this.classList.add('active');
+                
+                const filter = this.dataset.filter;
+                const categoryTitle = document.getElementById('category-title');
+                
+                if (filter === 'all') {
+                    categoryTitle.textContent = '全部产品';
+                    document.getElementById('products-container').style.display = 'flex';
+                    document.getElementById('noProductsMsg').style.display = 'none';
+                    renderProducts(getAllProducts());
+                } else {
+                    categoryTitle.textContent = categoryNames[filter] + ' - 产品列表';
+                    const products = sampleProducts[filter] || [];
+                    if (products.length === 0) {
+                        document.getElementById('products-container').style.display = 'none';
+                        document.getElementById('noProductsMsg').style.display = 'block';
+                    } else {
+                        document.getElementById('products-container').style.display = 'flex';
+                        document.getElementById('noProductsMsg').style.display = 'none';
+                        renderProducts(products);
+                    }
+                }
+            });
+        });
+
+        document.getElementById('sortSelect').addEventListener('change', function() {
+            const sortValue = this.value;
+            let products = [];
+            const activeFilter = document.querySelector('#filterTabs button.active').dataset.filter;
+            
+            if (activeFilter === 'all') {
+                products = [...getAllProducts()];
+            } else {
+                products = [...(sampleProducts[activeFilter] || [])];
+            }
+            
+            switch(sortValue) {
+                case 'price-asc':
+                    products.sort((a, b) => a.price - b.price);
+                    break;
+                case 'price-desc':
+                    products.sort((a, b) => b.price - a.price);
+                    break;
+                case 'name-asc':
+                    products.sort((a, b) => a.name.localeCompare(b.name));
+                    break;
+                default:
+                    break;
+            }
+            
+            renderProducts(products);
+        });
+
+        loadProducts();
+    </script>
+</body>
+</html>
